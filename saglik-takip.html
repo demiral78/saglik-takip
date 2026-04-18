@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1923">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Sağlık Takip</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1923;
+    --surface: #1a2535;
+    --surface2: #243044;
+    --card: #1e2d40;
+    --border: #2e4060;
+    --accent: #3ecfcf;
+    --accent2: #f97316;
+    --accent3: #a78bfa;
+    --red: #f87171;
+    --green: #4ade80;
+    --yellow: #fbbf24;
+    --text: #e8f0fe;
+    --text2: #8fa8c8;
+    --text3: #5a7a9a;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Rubik', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; flex-direction: column; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ── LOGIN SCREEN ── */
+  #screen-login {
+    background: linear-gradient(160deg, #0f1923 0%, #162030 50%, #1a2a40 100%);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  #screen-login::before {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(62,207,207,0.08) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    border-radius: 50%;
+  }
+  #screen-login::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(167,139,250,0.06) 0%, transparent 70%);
+    bottom: 0; left: -50px;
+    border-radius: 50%;
+  }
+  .login-logo {
+    font-family: 'Nunito', sans-serif;
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: -1px;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .login-subtitle {
+    color: var(--text2);
+    font-size: 0.9rem;
+    text-align: center;
+    margin-bottom: 40px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+  }
+  .login-box {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 380px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 1;
+  }
+  .login-box h2 {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  .user-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .user-btn {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+    font-family: 'Rubik', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: left;
+  }
+  .user-btn:active { transform: scale(0.97); }
+  .user-btn:hover { border-color: var(--accent); background: var(--surface2); }
+  .user-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    flex-shrink: 0;
+  }
+  .divider { display: flex; align-items: center; gap: 10px; margin: 4px 0 16px; }
+  .divider span { color: var(--text3); font-size: 0.8rem; white-space: nowrap; }
+  .divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border); }
+  .add-user-row { display: flex; gap: 8px; }
+  .inp {
+    flex: 1;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Rubik', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .inp:focus { border-color: var(--accent); }
+  .inp::placeholder { color: var(--text3); }
+  .btn {
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px; justify-content: center;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-accent { background: var(--accent); color: #0f1923; }
+  .btn-accent:hover { background: #50dada; }
+  .btn-orange { background: var(--accent2); color: #fff; }
+  .btn-orange:hover { background: #fb923c; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-ghost { background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--border); }
+  .btn-full { width: 100%; }
+
+  /* ── MAIN SCREEN ── */
+  .top-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .top-bar-left { display: flex; align-items: center; gap: 10px; }
+  .top-user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.95rem; font-family: 'Nunito', sans-serif;
+  }
+  .top-bar h1 { font-family: 'Nunito', sans-serif; font-size: 1.1rem; font-weight: 800; }
+  .top-bar-right { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+    color: var(--text2);
+  }
+  .icon-btn:active { transform: scale(0.93); }
+  .icon-btn:hover { background: var(--border); color: var(--text); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 12px;
+    gap: 4px;
+  }
+  .tab {
+    flex: 1; padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--text3);
+    border-bottom: 2.5px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .tab.active { color: var(--accent); border-color: var(--accent); }
+
+  .tab-content { display: none; flex: 1; flex-direction: column; }
+  .tab-content.active { display: flex; }
+
+  /* ── ENTRY TAB ── */
+  .page-scroll { flex: 1; overflow-y: auto; padding: 18px 16px; }
+
+  .period-selector {
+    display: flex; gap: 8px; margin-bottom: 20px;
+  }
+  .period-btn {
+    flex: 1; padding: 12px 6px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-align: center;
+    transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .period-btn .period-icon { font-size: 1.3rem; }
+  .period-btn.active { background: var(--accent); color: #0f1923; border-color: var(--accent); }
+  .period-btn:active { transform: scale(0.96); }
+
+  .section-title {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.75rem;
+    margin-bottom: 12px;
+    margin-top: 20px;
+  }
+  .section-title:first-of-type { margin-top: 0; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .metric-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 16px;
+  }
+  .metric-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .metric-icon.sugar { background: rgba(249,115,22,0.15); }
+  .metric-icon.bp { background: rgba(248,113,113,0.15); }
+  .metric-label { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1rem; }
+  .metric-unit { font-size: 0.75rem; color: var(--text3); margin-top: 1px; }
+
+  .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-group label { font-size: 0.78rem; color: var(--text3); font-weight: 600; letter-spacing: 0.5px; }
+  .input-group .inp { padding: 12px; font-size: 1.1rem; font-weight: 600; text-align: center; }
+  .input-group .inp.single { grid-column: 1 / -1; }
+
+  .date-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .date-row .input-group { flex: 1; }
+  .date-row .inp { font-size: 0.9rem; text-align: left; }
+
+  .note-area {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Rubik', sans-serif;
+    font-size: 0.9rem;
+    width: 100%;
+    resize: none;
+    outline: none;
+    min-height: 72px;
+    transition: border-color 0.2s;
+  }
+  .note-area:focus { border-color: var(--accent); }
+  .note-area::placeholder { color: var(--text3); }
+
+  /* ── RECORDS TAB ── */
+  .filter-row {
+    display: flex; gap: 8px; padding: 14px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .filter-chip.active { background: var(--accent); color: #0f1923; border-color: var(--accent); }
+
+  .records-list { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+  .record-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .record-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+  }
+  .record-card.sabah::before { background: var(--yellow); }
+  .record-card.oglen::before { background: var(--accent2); }
+  .record-card.aksam::before { background: var(--accent3); }
+
+  .record-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .record-header-left { display: flex; align-items: center; gap: 8px; }
+  .record-period-badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+  }
+  .badge-sabah { background: rgba(251,191,36,0.15); color: var(--yellow); }
+  .badge-oglen { background: rgba(249,115,22,0.15); color: var(--accent2); }
+  .badge-aksam { background: rgba(167,139,250,0.15); color: var(--accent3); }
+
+  .record-date { font-size: 0.8rem; color: var(--text3); }
+  .record-actions { display: flex; gap: 6px; }
+  .rec-btn {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    color: var(--text2);
+  }
+  .rec-btn:active { transform: scale(0.9); }
+  .rec-btn.edit:hover { background: rgba(62,207,207,0.15); border-color: var(--accent); color: var(--accent); }
+  .rec-btn.del:hover { background: rgba(248,113,113,0.15); border-color: var(--red); color: var(--red); }
+
+  .record-metrics { display: flex; gap: 10px; flex-wrap: wrap; }
+  .metric-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 8px 12px;
+    flex: 1; min-width: 100px;
+  }
+  .metric-pill-icon { font-size: 1rem; }
+  .metric-pill-val { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.05rem; }
+  .metric-pill-label { font-size: 0.72rem; color: var(--text3); margin-top: 1px; }
+  .val-normal { color: var(--green); }
+  .val-warn { color: var(--yellow); }
+  .val-high { color: var(--red); }
+
+  .record-note { font-size: 0.82rem; color: var(--text2); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-style: italic; }
+
+  .empty-state {
+    text-align: center; padding: 60px 24px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .empty-state .emoji { font-size: 3rem; }
+  .empty-state p { color: var(--text3); font-size: 0.9rem; }
+
+  /* ── STATS TAB ── */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-card .stat-icon { font-size: 1.5rem; margin-bottom: 6px; }
+  .stat-card .stat-val { font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.6rem; }
+  .stat-card .stat-label { font-size: 0.75rem; color: var(--text3); margin-top: 2px; }
+  .stat-card.full { grid-column: 1 / -1; }
+
+  .chart-container {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 0 16px 14px;
+  }
+  .chart-title { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.9rem; margin-bottom: 12px; color: var(--text2); }
+  canvas { width: 100% !important; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    padding: 24px 20px 32px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-title { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.2rem; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .modal-actions .btn { flex: 1; padding: 14px; }
+
+  /* Confirm modal */
+  .confirm-modal .modal { max-height: auto; padding: 28px 24px 28px; border-radius: 20px; }
+  .confirm-modal { align-items: center; }
+  .confirm-text { font-size: 0.95rem; color: var(--text2); margin-bottom: 20px; line-height: 1.5; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text);
+    z-index: 300;
+    transition: transform 0.3s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--green); color: var(--green); }
+  .toast.error { border-color: var(--red); color: var(--red); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ LOGIN SCREEN ═════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-logo">💊 Sağlık</div>
+  <div class="login-subtitle">Şeker & Tansiyon Takibi</div>
+  <div class="login-box">
+    <h2>Kullanıcı Seçin</h2>
+    <div class="user-list" id="user-list"></div>
+    <div class="divider"><span>veya yeni kullanıcı</span></div>
+    <div class="add-user-row">
+      <input class="inp" id="new-user-name" type="text" placeholder="Ad Soyad" maxlength="30">
+      <button class="btn btn-accent" onclick="addUser()">Ekle</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ MAIN SCREEN ═════════════════════ -->
+<div id="screen-main" class="screen">
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <div class="top-user-avatar" id="top-avatar"></div>
+      <h1 id="top-username"></h1>
+    </div>
+    <div class="top-bar-right">
+      <div class="icon-btn" onclick="goToLogin()" title="Çıkış">👤</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('entry')">✏️ Giriş</div>
+    <div class="tab" onclick="switchTab('records')">📋 Kayıtlar</div>
+    <div class="tab" onclick="switchTab('stats')">📊 İstatistik</div>
+  </div>
+
+  <!-- ── ENTRY TAB ── -->
+  <div id="tab-entry" class="tab-content active">
+    <div class="page-scroll">
+
+      <div class="section-title">Dönem</div>
+      <div class="period-selector">
+        <div class="period-btn active" data-period="sabah" onclick="selectPeriod(this)">
+          <span class="period-icon">🌅</span>Sabah
+        </div>
+        <div class="period-btn" data-period="oglen" onclick="selectPeriod(this)">
+          <span class="period-icon">☀️</span>Öğlen
+        </div>
+        <div class="period-btn" data-period="aksam" onclick="selectPeriod(this)">
+          <span class="period-icon">🌙</span>Akşam
+        </div>
+      </div>
+
+      <div class="date-row">
+        <div class="input-group" style="flex:1">
+          <label>TARİH</label>
+          <input class="inp" type="date" id="entry-date">
+        </div>
+      </div>
+
+      <!-- Şeker -->
+      <div class="section-title">Kan Şekeri</div>
+      <div class="card">
+        <div class="metric-row">
+          <div class="metric-icon sugar">🩸</div>
+          <div>
+            <div class="metric-label">Kan Şekeri</div>
+            <div class="metric-unit">mg/dL · Normal: 70–140</div>
+          </div>
+        </div>
+        <div class="input-grid" style="grid-template-columns: 1fr;">
+          <div class="input-group">
+            <label>DEĞER (mg/dL)</label>
+            <input class="inp" type="number" id="sugar-val" placeholder="örn. 105" min="20" max="600">
+          </div>
+        </div>
+      </div>
+
+      <!-- Tansiyon -->
+      <div class="section-title">Tansiyon</div>
+      <div class="card">
+        <div class="metric-row">
+          <div class="metric-icon bp">❤️</div>
+          <div>
+            <div class="metric-label">Tansiyon</div>
+            <div class="metric-unit">mmHg · Normal: 90/60 – 120/80</div>
+          </div>
+        </div>
+        <div class="input-grid">
+          <div class="input-group">
+            <label>SİSTOLİK (üst)</label>
+            <input class="inp" type="number" id="bp-sys" placeholder="örn. 120" min="50" max="300">
+          </div>
+          <div class="input-group">
+            <label>DİYASTOLİK (alt)</label>
+            <input class="inp" type="number" id="bp-dia" placeholder="örn. 80" min="30" max="200">
+          </div>
+        </div>
+        <div class="input-group" style="margin-top:4px">
+          <label>NABIZ (opsiyonel)</label>
+          <input class="inp" type="number" id="bp-pulse" placeholder="örn. 72" min="30" max="250">
+        </div>
+      </div>
+
+      <!-- Not -->
+      <div class="section-title">Not (opsiyonel)</div>
+      <textarea class="note-area" id="entry-note" placeholder="İlaç, şikayet veya özel notunuz..."></textarea>
+
+      <button class="btn btn-accent btn-full" style="margin-top:20px; padding:16px; font-size:1.05rem;" onclick="saveEntry()">
+        💾 Kaydet
+      </button>
+    </div>
+  </div>
+
+  <!-- ── RECORDS TAB ── -->
+  <div id="tab-records" class="tab-content">
+    <div class="filter-row">
+      <div class="filter-chip active" data-f="all" onclick="filterRecords(this)">Tümü</div>
+      <div class="filter-chip" data-f="sabah" onclick="filterRecords(this)">🌅 Sabah</div>
+      <div class="filter-chip" data-f="oglen" onclick="filterRecords(this)">☀️ Öğlen</div>
+      <div class="filter-chip" data-f="aksam" onclick="filterRecords(this)">🌙 Akşam</div>
+    </div>
+    <div class="page-scroll" style="padding: 0;">
+      <div class="records-list" id="records-list"></div>
+    </div>
+  </div>
+
+  <!-- ── STATS TAB ── -->
+  <div id="tab-stats" class="tab-content">
+    <div class="page-scroll" style="padding:0">
+      <div class="stats-grid" id="stats-grid"></div>
+      <div id="charts-area"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ EDIT MODAL ═══════════════════ -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">✏️ Kaydı Düzenle</div>
+
+    <div class="date-row">
+      <div class="input-group" style="flex:1">
+        <label>TARİH</label>
+        <input class="inp" type="date" id="edit-date">
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:12px;">Dönem</div>
+    <div class="period-selector" id="edit-period-selector">
+      <div class="period-btn" data-period="sabah" onclick="selectEditPeriod(this)"><span class="period-icon">🌅</span>Sabah</div>
+      <div class="period-btn" data-period="oglen" onclick="selectEditPeriod(this)"><span class="period-icon">☀️</span>Öğlen</div>
+      <div class="period-btn" data-period="aksam" onclick="selectEditPeriod(this)"><span class="period-icon">🌙</span>Akşam</div>
+    </div>
+
+    <div class="section-title" style="margin-top:12px;">Kan Şekeri</div>
+    <div class="input-group" style="margin-bottom:14px">
+      <label>DEĞER (mg/dL)</label>
+      <input class="inp" type="number" id="edit-sugar" placeholder="örn. 105">
+    </div>
+
+    <div class="section-title">Tansiyon</div>
+    <div class="input-grid" style="margin-bottom:10px">
+      <div class="input-group">
+        <label>SİSTOLİK</label>
+        <input class="inp" type="number" id="edit-bpsys" placeholder="120">
+      </div>
+      <div class="input-group">
+        <label>DİYASTOLİK</label>
+        <input class="inp" type="number" id="edit-bpdia" placeholder="80">
+      </div>
+    </div>
+    <div class="input-group" style="margin-bottom:14px">
+      <label>NABIZ</label>
+      <input class="inp" type="number" id="edit-pulse" placeholder="72">
+    </div>
+
+    <div class="section-title">Not</div>
+    <textarea class="note-area" id="edit-note" placeholder="Not..."></textarea>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeEditModal()">İptal</button>
+      <button class="btn btn-accent" onclick="saveEditModal()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ CONFIRM MODAL ═══════════════════ -->
+<div class="modal-overlay confirm-modal" id="confirm-modal">
+  <div class="modal" style="border-radius:20px; margin:16px; max-height:auto;">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🗑️ Kaydı Sil</div>
+    <div class="confirm-text">Bu kaydı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeConfirm()">İptal</button>
+      <button class="btn btn-red" onclick="confirmDelete()">Sil</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════ STATE ══════════════════════
+let currentUser = null;
+let currentPeriod = 'sabah';
+let currentFilter = 'all';
+let editingId = null;
+let deletingId = null;
+const COLORS = ['#3ecfcf','#f97316','#a78bfa','#f87171','#4ade80','#fbbf24','#60a5fa','#f472b6'];
+
+// ══════════════════════ STORAGE ══════════════════════
+function getUsers() { return JSON.parse(localStorage.getItem('sh_users') || '[]'); }
+function saveUsers(u) { localStorage.setItem('sh_users', JSON.stringify(u)); }
+function getRecords(uid) { return JSON.parse(localStorage.getItem('sh_records_' + uid) || '[]'); }
+function saveRecords(uid, r) { localStorage.setItem('sh_records_' + uid, JSON.stringify(r)); }
+function genId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
+
+// ══════════════════════ USERS ══════════════════════
+function renderUsers() {
+  const list = document.getElementById('user-list');
+  const users = getUsers();
+  if (!users.length) {
+    list.innerHTML = '<div style="color:var(--text3);font-size:0.85rem;text-align:center;padding:8px">Henüz kullanıcı yok. Aşağıdan ekleyin.</div>';
+    return;
+  }
+  list.innerHTML = users.map((u, i) => `
+    <button class="user-btn" onclick="loginUser('${u.id}')">
+      <div class="user-avatar" style="background:${u.color}22;color:${u.color}">${u.name.charAt(0).toUpperCase()}</div>
+      <div style="flex:1">
+        <div style="font-weight:700">${u.name}</div>
+        <div style="font-size:0.75rem;color:var(--text3)">${getRecords(u.id).length} kayıt</div>
+      </div>
+      <div style="font-size:0.8rem;color:var(--text3)">›</div>
+    </button>
+  `).join('');
+}
+
+function addUser() {
+  const inp = document.getElementById('new-user-name');
+  const name = inp.value.trim();
+  if (!name) { showToast('Ad girin', 'error'); return; }
+  const users = getUsers();
+  if (users.find(u => u.name.toLowerCase() === name.toLowerCase())) {
+    showToast('Bu isim zaten var', 'error'); return;
+  }
+  const user = { id: genId(), name, color: COLORS[users.length % COLORS.length] };
+  users.push(user);
+  saveUsers(users);
+  inp.value = '';
+  renderUsers();
+  showToast('✅ Kullanıcı eklendi');
+}
+
+function loginUser(uid) {
+  const users = getUsers();
+  currentUser = users.find(u => u.id === uid);
+  if (!currentUser) return;
+  document.getElementById('top-username').textContent = currentUser.name;
+  const av = document.getElementById('top-avatar');
+  av.textContent = currentUser.name.charAt(0).toUpperCase();
+  av.style.background = currentUser.color + '22';
+  av.style.color = currentUser.color;
+  showScreen('main');
+  switchTab('entry');
+  setTodayDate();
+  renderRecords();
+  renderStats();
+}
+
+function goToLogin() {
+  currentUser = null;
+  showScreen('login');
+  renderUsers();
+}
+
+// ══════════════════════ SCREENS / TABS ══════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const tabs = ['entry','records','stats'];
+    t.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'records') renderRecords();
+  if (name === 'stats') renderStats();
+}
+
+// ══════════════════════ ENTRY ══════════════════════
+function setTodayDate() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('entry-date').value = today;
+}
+
+function selectPeriod(el) {
+  document.querySelectorAll('.period-btn[data-period]').forEach(b => {
+    if (b.closest('#edit-period-selector')) return;
+    b.classList.remove('active');
+  });
+  el.classList.add('active');
+  currentPeriod = el.dataset.period;
+}
+
+function saveEntry() {
+  const date = document.getElementById('entry-date').value;
+  const sugar = document.getElementById('sugar-val').value;
+  const bpSys = document.getElementById('bp-sys').value;
+  const bpDia = document.getElementById('bp-dia').value;
+  const pulse = document.getElementById('bp-pulse').value;
+  const note = document.getElementById('entry-note').value.trim();
+
+  if (!date) { showToast('Tarih seçin', 'error'); return; }
+  if (!sugar && !bpSys && !bpDia) { showToast('En az bir değer girin', 'error'); return; }
+
+  const record = {
+    id: genId(),
+    date,
+    period: currentPeriod,
+    sugar: sugar ? parseInt(sugar) : null,
+    bpSys: bpSys ? parseInt(bpSys) : null,
+    bpDia: bpDia ? parseInt(bpDia) : null,
+    pulse: pulse ? parseInt(pulse) : null,
+    note,
+    createdAt: Date.now()
+  };
+
+  const records = getRecords(currentUser.id);
+  records.unshift(record);
+  saveRecords(currentUser.id, records);
+
+  document.getElementById('sugar-val').value = '';
+  document.getElementById('bp-sys').value = '';
+  document.getElementById('bp-dia').value = '';
+  document.getElementById('bp-pulse').value = '';
+  document.getElementById('entry-note').value = '';
+
+  showToast('✅ Kayıt eklendi');
+}
+
+// ══════════════════════ RECORDS ══════════════════════
+function filterRecords(el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = el.dataset.f;
+  renderRecords();
+}
+
+function sugarClass(v) {
+  if (!v) return '';
+  if (v < 70 || v > 180) return 'val-high';
+  if (v > 140) return 'val-warn';
+  return 'val-normal';
+}
+function bpClass(sys, dia) {
+  if (!sys || !dia) return '';
+  if (sys >= 140 || dia >= 90) return 'val-high';
+  if (sys >= 130 || dia >= 85) return 'val-warn';
+  return 'val-normal';
+}
+
+function renderRecords() {
+  const list = document.getElementById('records-list');
+  let records = getRecords(currentUser.id);
+  if (currentFilter !== 'all') records = records.filter(r => r.period === currentFilter);
+  records.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : b.createdAt - a.createdAt));
+
+  if (!records.length) {
+    list.innerHTML = `<div class="empty-state"><div class="emoji">📭</div><p>Kayıt bulunamadı</p></div>`;
+    return;
+  }
+
+  const periodLabel = { sabah: 'Sabah', oglen: 'Öğlen', aksam: 'Akşam' };
+  const periodBadge = { sabah: 'badge-sabah', oglen: 'badge-oglen', aksam: 'badge-aksam' };
+
+  list.innerHTML = records.map(r => {
+    const sc = sugarClass(r.sugar);
+    const bc = bpClass(r.bpSys, r.bpDia);
+    const dateStr = r.date ? new Date(r.date + 'T12:00:00').toLocaleDateString('tr-TR', {day:'2-digit',month:'long',year:'numeric'}) : '';
+    return `
+    <div class="record-card ${r.period}">
+      <div class="record-header">
+        <div class="record-header-left">
+          <span class="record-period-badge ${periodBadge[r.period]}">${periodLabel[r.period]}</span>
+          <span class="record-date">${dateStr}</span>
+        </div>
+        <div class="record-actions">
+          <div class="rec-btn edit" onclick="openEdit('${r.id}')">✏️</div>
+          <div class="rec-btn del" onclick="openConfirm('${r.id}')">🗑️</div>
+        </div>
+      </div>
+      <div class="record-metrics">
+        ${r.sugar !== null ? `
+        <div class="metric-pill">
+          <span class="metric-pill-icon">🩸</span>
+          <div>
+            <div class="metric-pill-val ${sc}">${r.sugar} <small style="font-size:0.7rem;font-weight:400">mg/dL</small></div>
+            <div class="metric-pill-label">Kan Şekeri</div>
+          </div>
+        </div>` : ''}
+        ${r.bpSys !== null && r.bpDia !== null ? `
+        <div class="metric-pill">
+          <span class="metric-pill-icon">❤️</span>
+          <div>
+            <div class="metric-pill-val ${bc}">${r.bpSys}/${r.bpDia} <small style="font-size:0.7rem;font-weight:400">mmHg</small></div>
+            <div class="metric-pill-label">Tansiyon${r.pulse ? ' · ' + r.pulse + ' bpm' : ''}</div>
+          </div>
+        </div>` : ''}
+      </div>
+      ${r.note ? `<div class="record-note">💬 ${r.note}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════ EDIT ══════════════════════
+function openEdit(id) {
+  const records = getRecords(currentUser.id);
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  editingId = id;
+  document.getElementById('edit-date').value = r.date || '';
+  document.getElementById('edit-sugar').value = r.sugar || '';
+  document.getElementById('edit-bpsys').value = r.bpSys || '';
+  document.getElementById('edit-bpdia').value = r.bpDia || '';
+  document.getElementById('edit-pulse').value = r.pulse || '';
+  document.getElementById('edit-note').value = r.note || '';
+  document.querySelectorAll('#edit-period-selector .period-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.period === r.period);
+  });
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function selectEditPeriod(el) {
+  document.querySelectorAll('#edit-period-selector .period-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function closeEditModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  editingId = null;
+}
+
+function saveEditModal() {
+  if (!editingId) return;
+  const records = getRecords(currentUser.id);
+  const idx = records.findIndex(x => x.id === editingId);
+  if (idx === -1) return;
+  const activePeriod = document.querySelector('#edit-period-selector .period-btn.active');
+  records[idx] = {
+    ...records[idx],
+    date: document.getElementById('edit-date').value,
+    period: activePeriod ? activePeriod.dataset.period : records[idx].period,
+    sugar: document.getElementById('edit-sugar').value ? parseInt(document.getElementById('edit-sugar').value) : null,
+    bpSys: document.getElementById('edit-bpsys').value ? parseInt(document.getElementById('edit-bpsys').value) : null,
+    bpDia: document.getElementById('edit-bpdia').value ? parseInt(document.getElementById('edit-bpdia').value) : null,
+    pulse: document.getElementById('edit-pulse').value ? parseInt(document.getElementById('edit-pulse').value) : null,
+    note: document.getElementById('edit-note').value.trim(),
+  };
+  saveRecords(currentUser.id, records);
+  closeEditModal();
+  renderRecords();
+  showToast('✅ Güncellendi');
+}
+
+// ══════════════════════ DELETE ══════════════════════
+function openConfirm(id) {
+  deletingId = id;
+  document.getElementById('confirm-modal').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirm-modal').classList.remove('open');
+  deletingId = null;
+}
+function confirmDelete() {
+  if (!deletingId) return;
+  let records = getRecords(currentUser.id);
+  records = records.filter(r => r.id !== deletingId);
+  saveRecords(currentUser.id, records);
+  closeConfirm();
+  renderRecords();
+  showToast('🗑️ Silindi');
+}
+
+// ══════════════════════ STATS ══════════════════════
+function renderStats() {
+  const records = getRecords(currentUser.id);
+  const grid = document.getElementById('stats-grid');
+  const chartsArea = document.getElementById('charts-area');
+
+  if (!records.length) {
+    grid.innerHTML = `<div class="stat-card full"><div class="empty-state"><div class="emoji">📊</div><p>İstatistik için kayıt girin</p></div></div>`;
+    chartsArea.innerHTML = '';
+    return;
+  }
+
+  const sugarVals = records.filter(r => r.sugar !== null).map(r => r.sugar);
+  const bpSysVals = records.filter(r => r.bpSys !== null).map(r => r.bpSys);
+  const bpDiaVals = records.filter(r => r.bpDia !== null).map(r => r.bpDia);
+
+  const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+  const max = arr => arr.length ? Math.max(...arr) : null;
+  const min = arr => arr.length ? Math.min(...arr) : null;
+
+  grid.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon">🩸</div>
+      <div class="stat-val ${sugarClass(avg(sugarVals))}">${avg(sugarVals) ?? '–'}</div>
+      <div class="stat-label">Ort. Şeker (mg/dL)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-val">${records.length}</div>
+      <div class="stat-label">Toplam Kayıt</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">❤️</div>
+      <div class="stat-val ${bpClass(avg(bpSysVals), avg(bpDiaVals))}">${avg(bpSysVals) ?? '–'}/${avg(bpDiaVals) ?? '–'}</div>
+      <div class="stat-label">Ort. Tansiyon</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔺</div>
+      <div class="stat-val ${sugarClass(max(sugarVals))}">${max(sugarVals) ?? '–'}</div>
+      <div class="stat-label">En Yüksek Şeker</div>
+    </div>
+  `;
+
+  // Mini charts
+  const last14 = [...records].sort((a,b) => a.date > b.date ? 1 : -1).slice(-14);
+  chartsArea.innerHTML = `
+    <div class="chart-container">
+      <div class="chart-title">🩸 Son 14 Şeker Değeri</div>
+      <canvas id="chart-sugar" height="120"></canvas>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">❤️ Son 14 Tansiyon Değeri</div>
+      <canvas id="chart-bp" height="120"></canvas>
+    </div>
+  `;
+
+  drawChart('chart-sugar', last14.filter(r => r.sugar !== null), r => r.sugar, '#3ecfcf', 'Şeker');
+  drawBpChart('chart-bp', last14.filter(r => r.bpSys !== null));
+}
+
+function drawChart(canvasId, data, valFn, color, label) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || !data.length) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.parentElement.clientWidth - 32;
+  canvas.width = W;
+  const H = 120;
+  canvas.height = H;
+  ctx.clearRect(0, 0, W, H);
+  const vals = data.map(valFn);
+  const mn = Math.min(...vals) - 10;
+  const mx = Math.max(...vals) + 10;
+  const pad = { l: 36, r: 10, t: 10, b: 28 };
+  const cw = W - pad.l - pad.r;
+  const ch = H - pad.t - pad.b;
+  const x = (i) => pad.l + (i / (data.length - 1 || 1)) * cw;
+  const y = (v) => pad.t + ch - ((v - mn) / (mx - mn || 1)) * ch;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(46,64,96,0.6)';
+  ctx.lineWidth = 1;
+  [0, 0.5, 1].forEach(p => {
+    const yp = pad.t + ch * (1 - p);
+    ctx.beginPath(); ctx.moveTo(pad.l, yp); ctx.lineTo(W - pad.r, yp); ctx.stroke();
+    ctx.fillStyle = '#5a7a9a';
+    ctx.font = '9px Rubik';
+    ctx.fillText(Math.round(mn + p * (mx - mn)), 0, yp + 3);
+  });
+
+  // Line
+  ctx.beginPath();
+  data.forEach((r, i) => { i === 0 ? ctx.moveTo(x(i), y(valFn(r))) : ctx.lineTo(x(i), y(valFn(r))); });
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Dots
+  data.forEach((r, i) => {
+    ctx.beginPath();
+    ctx.arc(x(i), y(valFn(r)), 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  });
+
+  // X labels
+  ctx.fillStyle = '#5a7a9a';
+  ctx.font = '9px Rubik';
+  data.forEach((r, i) => {
+    if (data.length <= 7 || i % 2 === 0) {
+      const d = r.date ? r.date.slice(5) : '';
+      ctx.fillText(d, x(i) - 10, H - 4);
+    }
+  });
+}
+
+function drawBpChart(canvasId, data) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || !data.length) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.parentElement.clientWidth - 32;
+  canvas.width = W;
+  const H = 120;
+  canvas.height = H;
+  ctx.clearRect(0, 0, W, H);
+  const allVals = [...data.map(r => r.bpSys), ...data.map(r => r.bpDia)];
+  const mn = Math.min(...allVals) - 10;
+  const mx = Math.max(...allVals) + 10;
+  const pad = { l: 36, r: 10, t: 10, b: 28 };
+  const cw = W - pad.l - pad.r;
+  const ch = H - pad.t - pad.b;
+  const x = (i) => pad.l + (i / (data.length - 1 || 1)) * cw;
+  const y = (v) => pad.t + ch - ((v - mn) / (mx - mn || 1)) * ch;
+
+  ctx.strokeStyle = 'rgba(46,64,96,0.6)';
+  ctx.lineWidth = 1;
+  [0, 0.5, 1].forEach(p => {
+    const yp = pad.t + ch * (1 - p);
+    ctx.beginPath(); ctx.moveTo(pad.l, yp); ctx.lineTo(W - pad.r, yp); ctx.stroke();
+    ctx.fillStyle = '#5a7a9a'; ctx.font = '9px Rubik';
+    ctx.fillText(Math.round(mn + p * (mx - mn)), 0, yp + 3);
+  });
+
+  ['#f87171', '#a78bfa'].forEach((color, ci) => {
+    const key = ci === 0 ? 'bpSys' : 'bpDia';
+    ctx.beginPath();
+    data.forEach((r, i) => { i === 0 ? ctx.moveTo(x(i), y(r[key])) : ctx.lineTo(x(i), y(r[key])); });
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    data.forEach((r, i) => {
+      ctx.beginPath(); ctx.arc(x(i), y(r[key]), 3, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+    });
+  });
+
+  ctx.fillStyle = '#5a7a9a'; ctx.font = '9px Rubik';
+  data.forEach((r, i) => {
+    if (data.length <= 7 || i % 2 === 0) {
+      ctx.fillText(r.date ? r.date.slice(5) : '', x(i) - 10, H - 4);
+    }
+  });
+}
+
+// ══════════════════════ TOAST ══════════════════════
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ══════════════════════ CLOSE MODALS ON BACKDROP ══════════════════════
+document.getElementById('edit-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeEditModal();
+});
+document.getElementById('confirm-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeConfirm();
+});
+
+// ══════════════════════ INIT ══════════════════════
+renderUsers();
+setTodayDate();
+</script>
+</body>
+</html>
